@@ -231,6 +231,17 @@ export default function OrderDetailModal({ order, open, onClose, onUpdated, onPr
     }
   };
 
+  const handleCompleteOrder = async () => {
+    try {
+      const res = await orderApi.updateStatus(order._id, 'delivered');
+      toast.success('Rendelés teljesítve (Kiadva)');
+      onUpdated(res.data as Order);
+      onClose();
+    } catch {
+      toast.error('Hiba a státusz frissítésekor');
+    }
+  };
+
   const cartCount = editItems.reduce((s, i) => s + i.quantity, 0);
 
   // ─── POS termék böngésző mód ─────────────────────────────────────────────
@@ -428,6 +439,14 @@ export default function OrderDetailModal({ order, open, onClose, onUpdated, onPr
                 className="flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold bg-card border border-border text-foreground hover:bg-muted/50 transition-colors shadow-sm"
               >
                 <Printer className="w-3.5 h-3.5" /> Sima blokk nyomtatás
+              </button>
+            )}
+            {!editMode && !['cancelled', 'delivered'].includes(order.status) && (isPickup || isDineIn) && (
+              <button
+                onClick={handleCompleteOrder}
+                className="flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold bg-green-600 text-white hover:bg-green-700 transition-colors shadow-sm"
+              >
+                <Check className="w-3.5 h-3.5" /> Kiadva
               </button>
             )}
             <button
