@@ -106,6 +106,9 @@ export default function OrderDetailModal({ order, open, onClose, onUpdated, onPr
         orderApi.updateStatus(order._id, 'accepted').then(res => {
           onUpdated(res.data as Order);
           toast.success('Rendelés automatikusan elfogadva!');
+          if (onPrint) {
+            setTimeout(() => onPrint(res.data as Order), 300);
+          }
         }).catch(() => {});
       }
     }
