@@ -1093,6 +1093,7 @@ export default function OnlineOrdering() {
         } 
       }}>
         <DialogContent className="bg-card border border-primary/30 max-w-[calc(100%-2rem)] md:max-w-lg max-h-[90dvh] overflow-y-auto" aria-describedby={undefined}>
+          <DialogTitle className="sr-only">Termék testreszabása</DialogTitle>
           <DialogHeader>
             <DialogTitle className="text-foreground text-balance">{configProduct?.name}</DialogTitle>
           </DialogHeader>

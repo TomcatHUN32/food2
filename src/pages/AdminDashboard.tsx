@@ -12,7 +12,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Separator } from '@/components/ui/separator';
 import { Switch } from '@/components/ui/switch';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
+import { Sheet, SheetContent, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { toast } from 'sonner';
 import type { Order, Product, Stats, User, ToppingGroup, Coupon } from '@/types';
 import DailyReportPDF from '@/components/DailyReportPDF';
@@ -551,9 +551,9 @@ export default function AdminDashboard() {
                 <Menu className="w-6 h-6" />
               </button>
             </SheetTrigger>
-            <SheetContent side="left" className="w-[300px] p-0 flex flex-col bg-white border-r border-border">
+            <SheetContent side="left" className="w-[300px] p-0 flex flex-col bg-white border-r border-border" aria-describedby={undefined}>
               <div className="p-4 bg-gray-50 border-b border-border">
-                <h2 className="font-bold text-lg text-gray-800">Admin Menü</h2>
+                <SheetTitle className="font-bold text-lg text-gray-800">Admin Menü</SheetTitle>
               </div>
               <div className="flex-1 overflow-y-auto p-2 space-y-1">
                 {[

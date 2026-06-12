@@ -96,6 +96,7 @@ function ReviewDialog({
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="bg-card border border-primary/30 max-w-[calc(100%-2rem)] md:max-w-lg" aria-describedby={undefined}>
+        <DialogTitle className="sr-only">Értékelés írása</DialogTitle>
         <DialogHeader>
           <DialogTitle className="text-foreground flex items-center gap-2">
             <Star className="w-5 h-5 text-yellow-400" />

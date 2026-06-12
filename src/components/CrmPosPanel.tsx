@@ -416,8 +416,8 @@ export default function CrmPosPanel({ products, categories, toppingGroups, onOrd
     }
   };
 
-  // Szállítási validáció: város kiválasztva + utca legalább 3 karakter + házszám
-  const addressOk = isDineIn || deliveryType === 'elvitel' || (selectedCity !== null && street.trim().length >= 3 && houseNumber.trim().length > 0);
+  // Szállítási validáció: város megadva + utca legalább 3 karakter + házszám
+  const addressOk = isDineIn || deliveryType === 'elvitel' || (city.trim().length >= 2 && street.trim().length >= 3 && houseNumber.trim().length > 0);
   const canProceedToCart = true; // Vásárlói adatok opcionálisak
   // KOSÁR → FIZETÉS: csak kosár + minimum összeg szükséges (cím ellenőrzés leadáskor)
   const canProceedToPayment = cart.length > 0;
@@ -782,20 +782,21 @@ export default function CrmPosPanel({ products, categories, toppingGroups, onOrd
                     <label className="text-xs text-muted-foreground">Város *</label>
                   </div>
                   <div className="flex items-center border border-border bg-card rounded h-9 focus-within:border-primary focus-within:ring-1 focus-within:ring-primary/20 transition-all">
-                    <select
+                    <input
+                      list="cities-list"
                       value={city}
                       onChange={(e) => setCity(e.target.value)}
-                      className="flex-1 min-w-0 px-2 py-1 text-sm bg-transparent outline-none text-foreground appearance-none cursor-pointer"
-                    >
-                      <option value="">-- Válassz várost --</option>
+                      placeholder="Írd be a várost..."
+                      className="flex-1 min-w-0 px-2 py-1 text-sm bg-transparent outline-none text-foreground"
+                    />
+                    <datalist id="cities-list">
                       {cities.map((c) => (
-                        <option key={c._id} value={c.name} className="bg-background text-foreground">{c.name}</option>
+                        <option key={c._id} value={c.name} />
                       ))}
-                    </select>
+                    </datalist>
                     <span className="px-2 text-muted-foreground text-xs border-l border-border shrink-0">
                       {selectedCity ? `+${selectedCity.delivery_fee.toLocaleString()} Ft` : '—'}
                     </span>
-                    <span className="px-1.5 text-muted-foreground shrink-0 text-xs pointer-events-none">▾</span>
                   </div>
                 </div>
                 <div>
