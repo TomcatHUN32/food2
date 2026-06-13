@@ -76,6 +76,36 @@ router.get('/validate/:code', async (req, res) => {
     if (coupon.max_uses != null && coupon.usage_count >= coupon.max_uses) {
       return res.status(400).json({ error: 'A kupon felhasználási limitje elérve.' });
     }
+    
+    // Check if user has already used it (if authenticated)
+    const authHeader = req.headers['authorization'];
+    const token = authHeader && authHeader.split(' ')[1];
+    if (token) {
+      import('jsonwebtoken').then(({ default: jwt }) => {
+        const JWT_SECRET = process.env.JWT_SECRET || 'szesztestverek-secret-key-2024';
+        try {
+          const decoded = jwt.verify(token, JWT_SECRET);
+          const hasUsed = coupon.used_by && coupon.used_by.some(id => id.toString() === decoded.userId);
+          if (hasUsed) {
+            return res.status(400).json({ error: 'Ezt a kupont már felhasználtad.' });
+          }
+          res.json({
+            name: coupon.name,
+            code: coupon.code,
+            discount_pct: coupon.discount_pct,
+          });
+        } catch(e) {
+          // invalid token, just return
+          res.json({
+            name: coupon.name,
+            code: coupon.code,
+            discount_pct: coupon.discount_pct,
+          });
+        }
+      });
+      return;
+    }
+
     res.json({
       name: coupon.name,
       code: coupon.code,

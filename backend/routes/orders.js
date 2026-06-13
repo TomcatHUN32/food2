@@ -3,6 +3,7 @@ import Order from '../models/Order.js';
 import User from '../models/User.js';
 import City from '../models/City.js';
 import Setting from '../models/Setting.js';
+import Coupon from '../models/Coupon.js';
 import { authenticateToken, requireRole } from '../middleware/auth.js';
 
 const router = express.Router();
@@ -152,6 +153,19 @@ router.post('/', authenticateToken, requireRole('customer', 'admin'), async (req
     const amountPerPoint = ls?.value?.amount_per_point || 100;
     const earned_points = isCustomer ? Math.floor(total / amountPerPoint) : 0;
 
+    let couponDoc = null;
+    if (coupon_code) {
+      couponDoc = await Coupon.findOne({ code: coupon_code.toUpperCase(), active: true });
+      if (couponDoc) {
+        if (couponDoc.max_uses != null && couponDoc.usage_count >= couponDoc.max_uses) {
+          return res.status(400).json({ error: 'A kupon felhasználási limitje elérve.' });
+        }
+        if (userIdToUse && couponDoc.used_by && couponDoc.used_by.some(id => id.toString() === userIdToUse.toString())) {
+          return res.status(400).json({ error: 'Ezt a kupont már felhasználtad.' });
+        }
+      }
+    }
+
     const orderData = {
       user_id: userIdToUse,
       items,
@@ -187,6 +201,15 @@ router.post('/', authenticateToken, requireRole('customer', 'admin'), async (req
 
     const order = await Order.create(orderData);
     
+    // Kupon felhasználás adminisztrálása
+    if (couponDoc) {
+      couponDoc.usage_count += 1;
+      if (userIdToUse) {
+        couponDoc.used_by.push(userIdToUse);
+      }
+      await couponDoc.save();
+    }
+
     // Vonjuk le a felhasznált pontokat a felhasználótól
     if (customerUser && applied_points > 0) {
       customerUser.points -= applied_points;

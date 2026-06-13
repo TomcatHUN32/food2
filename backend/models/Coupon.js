@@ -7,6 +7,7 @@ const couponSchema = new mongoose.Schema({
   active: { type: Boolean, default: true },
   max_uses: { type: Number, default: null },
   usage_count: { type: Number, default: 0 },
+  used_by: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }],
 }, { timestamps: true });
 
 export default mongoose.model('Coupon', couponSchema);
