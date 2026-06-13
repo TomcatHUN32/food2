@@ -52,16 +52,28 @@ export default function Profile() {
   const loadUserData = async () => {
     try {
       setLoading(true);
-      const [ordersRes, favRes, userRes] = await Promise.all([
+      const [ordersRes, favRes, userRes] = await Promise.allSettled([
         orderApi.getMyOrders(),
         favoriteApi.getFavorites(),
         authApi.getMe() // Frissítjük a profil adatokat (pontok)
       ]);
-      setOrders(ordersRes.data || []);
-      setFavorites(Array.isArray(favRes.data) ? favRes.data.filter((f: any) => f.product) : []);
       
-      if (userRes.data && userRes.data.points !== undefined) {
-        setUser({ ...user, ...userRes.data });
+      if (ordersRes.status === 'fulfilled') {
+        setOrders(ordersRes.value.data || []);
+      } else {
+        console.error('Failed to load orders', ordersRes.reason);
+        setOrders([]);
+      }
+
+      if (favRes.status === 'fulfilled') {
+        setFavorites(Array.isArray(favRes.value.data) ? favRes.value.data.filter((f: any) => f.product) : []);
+      } else {
+        console.error('Failed to load favorites', favRes.reason);
+        setFavorites([]);
+      }
+      
+      if (userRes.status === 'fulfilled' && userRes.value.data && userRes.value.data.points !== undefined) {
+        setUser({ ...user, ...userRes.value.data });
       }
     } catch (err) {
       console.error('Hiba az adatok betöltésekor:', err);

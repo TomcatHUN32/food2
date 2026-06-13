@@ -8,7 +8,7 @@ import { authenticateToken, requireRole } from '../middleware/auth.js';
 const router = express.Router();
 
 // ── Statikus GET route-ok (/:id elé!) ────────────────────────────────────────
-router.get('/my', authenticateToken, requireRole('customer'), async (req, res) => {
+router.get('/my', authenticateToken, async (req, res) => {
   try {
     const orders = await Order.find({ user_id: req.user.userId })
       .sort({ createdAt: -1 })
