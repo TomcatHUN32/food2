@@ -230,9 +230,10 @@ export default function AdminDashboard() {
     loadCoupons();
     const interval = setInterval(() => {
       loadData();
+      if (activeTab === 'coupons') loadCoupons();
     }, 30000);
     return () => clearInterval(interval);
-  }, []);
+  }, [activeTab]);
 
   useEffect(() => {
     if (!socket) return;
